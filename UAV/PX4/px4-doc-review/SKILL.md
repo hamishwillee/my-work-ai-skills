@@ -104,6 +104,7 @@ It checks the page against the board's source files, its sibling pages, and the 
 Include what it returns as its own captioned section, **Board documentation review**, after the detailed per-file review and before any uORB section: its board summary lines, its submission checklist, then its findings as per-file tables in this skill's format.
 Where one of its findings and one of this skill's describe the same problem on the same line, keep it in the Board documentation review section only, with the higher severity.
 Its findings stay out of this skill's triage and per-file tables; add one line to the triage summary giving its bug count, so the opening count isn't read as the whole PR's.
+A request to restructure a board page onto the template, or to give a board PR a page, isn't a review: stop and point the reviewer to `/px4-board-doc-review restructure PR <n>`, since this skill is read-only.
 
 **Rangefinders also go to `px4-rangefinder-doc-review`.**
 When the PR adds or changes a driver directory under `src/drivers/distance_sensor/`, adds or changes a rangefinder's page (a page nested under `sensor/rangefinders.md` in `docs/en/SUMMARY.md`, whether it lives in `docs/en/sensor/` or `docs/en/dronecan/`), or changes `docs/en/sensor/rangefinders.md`, run the `px4-rangefinder-doc-review` skill on the same PR as well, passing it the PR number, head and base SHAs, and changed-file list.
