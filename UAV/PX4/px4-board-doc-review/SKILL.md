@@ -1,7 +1,7 @@
 ---
 name: px4-board-doc-review
-description: Review of flight-controller board documentation in PX4-Autopilot pull requests — the board's docs/en/flight_controller/ page checked against a numbered page template, against the board's own source files (boards/<vendor>/<board>/), against the pages of its siblings (same reference design, same support category, same manufacturer), and against the board support guide's documentation requirements. Use when a PX4-Autopilot PR adds or changes a board under boards/ or adds a page under docs/en/flight_controller/, when px4-doc-review hands off such a PR, or when the user asks to review a board's docs on a local branch. Also use when the user asks for an existing board page to be updated or restructured to the template (applied as a sequence of approved commits). Use px4-doc-review for the page's prose, and review-pr or code-review for the board firmware itself.
-allowed-tools: Bash(gh pr view:*) Bash(gh pr diff:*) Bash(gh pr list:*) Bash(gh api:*) Bash(git -C:*) Bash(grep:*) Bash(diff:*) Bash(ls:*)
+description: Review of flight-controller board documentation in PX4-Autopilot pull requests — the board's docs/en/flight_controller/ page checked against a numbered page template, against the board's own source files (boards/<vendor>/<board>/), against the pages of its siblings (same reference design, same support category, same manufacturer), and against the board support guide's documentation requirements. Use when a PX4-Autopilot PR adds or changes a board under boards/ or adds a page under docs/en/flight_controller/, when px4-doc-review hands off such a PR, or when the user asks to review a board's docs on a local branch. Also use when the user asks for a board page to be updated, fixed or restructured to the template ("restructure board", "fix board to template", with the PR inferred from the worktree or branch), or for a board PR with no page to be given one (applied unattended as a sequence of commits, with questions drafted afterwards as grouped reviews for the reviewer and the author). Use px4-doc-review for the page's prose, and review-pr or code-review for the board firmware itself.
+allowed-tools: Bash(gh pr view:*) Bash(gh pr diff:*) Bash(gh pr list:*) Bash(gh pr checkout:*) Bash(gh api:*) Bash(git -C:*) Bash(git ls-tree:*) Bash(git ls-remote:*) Bash(git fetch:*) Bash(git mv:*) Bash(git add:*) Bash(git commit:*) Bash(grep:*) Bash(diff:*) Bash(ls:*)
 ---
 
 # PX4 flight-controller board documentation review
@@ -22,7 +22,7 @@ This skill doesn't review the page's prose (that's `px4-doc-review`) or the boar
 Never modify a file in the repository under review, and never run `gh pr comment`, `gh pr review`, or any other write operation.
 Your output is the report; the reviewer posts it themselves.
 In review mode, end the report with this line on its own, so that it goes with the text when the reviewer posts it (GitHub hides it, but the reviewer's triage report reads it to tell AI-assisted reviews from human ones): `<!-- ai-review skill=px4-board-doc-review round=initial -->`. Never put it in anything that isn't an AI-assisted review.
-The one exception is the restructure mode below, and only in the main agent: its lenses stay read-only.
+The one exception is Restructure mode (below), and only in the main agent: it edits and commits, pushes and posts only as that section allows, and any lens it runs stays read-only.
 
 ## Workflow
 
@@ -49,7 +49,14 @@ Read `references/shared.md` yourself before Scope: the board facts you establish
 - **A PR number or URL.** A bare number means `PX4/PX4-Autopilot`.
   Stop and say so if the PR is closed, merged, or automated.
   Read the description and any linked issue.
-- **No PR given.** Offer a selection list (`AskUserQuestion` where available): **Enter PR** or **Local branch**.
+- **No PR given.** First infer it, in this order, and use the first that gives an open PR:
+  1. the current branch's PR: `gh pr view --json number`
+  2. the worktree's directory name, when it's a number (`.claude/worktrees/29869` → PR 29869): `basename "$(git rev-parse --show-toplevel)"`
+  3. a number in the branch name (`worktree-29869`, `pr-29869`)
+
+  Check the PR changes a board (below), then use it without asking, naming it in the first line of output.
+  A worktree named for a PR may still be at `main` rather than the PR head: work from the PR's head SHA, never the worktree's `HEAD`.
+  When nothing gives a PR, offer a selection list (`AskUserQuestion` where available): **Enter PR** or **Local branch**.
   For a local branch, find the clone (`references/shared.md`, "Reaching the sources"), take the merge-base with the default branch, and diff the working tree against it: `git -C <clone> merge-base HEAD origin/main`, then `git -C <clone> diff <merge-base> --stat`.
   Cite the branch and merge-base wherever a PR number and SHA would go, and skip the flight-log check (there's no PR description), noting it below the tables.
 
@@ -68,6 +75,7 @@ Then choose the mode:
 | Changed board page only | **Page change**: source-consistency and sibling-comparison, limited to the changed lines |
 
 If the PR has none of these, say so and stop.
+A request to restructure a page, bring it onto the template, or give a board PR a page is **Restructure mode** whatever the change: run Scope as for a new board, then follow "Restructure mode" below instead of Dispatch and Report.
 A PR touching several boards reviews each one separately, with its own checklist and findings.
 
 **Establish the board facts** in `references/shared.md` ("Board facts"): board directory, build targets, board page, reference design, support category, manufacturer.
@@ -182,27 +190,124 @@ For a local-branch run, offer to open the report in VS Code once it's shown, if 
 
 ## Restructure mode
 
-When the user asks for an existing board page to be brought onto the template, rather than reviewed, apply the changes as a sequence of commits on a branch, each one approved before it's made:
+When the user asks for a board page to be restructured, updated or brought onto the template, or for a board PR with no page to be given one, apply the changes **unattended** as a sequence of commits, then draft the questions as two grouped reviews.
+Any wording that asks for this starts it: `/px4-board-doc-review restructure board`, `fix board to template`, `update the board page to the template`.
+The PR is inferred from the worktree or branch (Scope, "No PR given"), so in a worktree made for a PR nothing more is needed; otherwise name it (`restructure PR <n>`), or name a page on `main` (`restructure <page>`).
+A PR with several boards restructures each board's page in turn.
 
-1. **Branch** from the upstream default branch.
-2. **Move only.** Reorder the sections into skeleton order, and rename headings and add anchors (T-P1, T-P9), changing no other text. Fix only the in-page links a renamed anchor breaks (T-P10).
-   Before editing, put to the user every section with no skeleton slot and every place the page would depart from the template, and apply their decisions.
-   Remove a `## Supported Platforms / Airframes` section here (T-P12): it's the one deletion this commit makes.
-   Check that no text was lost by diffing the sorted non-heading lines of the old and new page.
-3. **Review** the whole page as a new board (all three lenses, plus `px4-doc-review`'s lenses for prose), and present the findings grouped by the commits below. List as decisions for the user each place where the template and the closest comparator disagree.
-4. **Apply** in this order, one commit each:
-   1. wrong facts
-   2. the Specifications form
-   3. missing sections and reworked sections
-   4. prose
-   
-   Show each step as a `git diff` and get approval before committing.
-   Unit spacing is one change, not one per line: put a single proposal to the reviewer that fixes every case on the page (`SKILL.md`, "Report"), listing the lines.
-   Before each commit, run the link check and the final pass (`px4-doc-review` references), and Prettier.
-5. **No placeholders on the page.** Write what the board files and the manufacturer's material support, and collect what only the manufacturer can answer (ratings, connector types, which part is fitted) as questions.
-6. **Questions last.** Once everything is committed and the PR is open, post the questions, after the user approves them, as a review on the PR. Use one line comment per question, on the line it affects, and put questions about files the PR doesn't change in the review body.
+Nothing is thrown away: every fact on the original page ends up somewhere on the new one, and every judgement call becomes a question in a review rather than a prompt during the run.
+Don't stop to ask; make the best placement, note it, and carry on.
 
-Commit messages follow PX4's conventional-commit format (`docs(boards): ...`) with the `Assisted-by:` trailer.
+### Setup
+
+1. **Scope.** Run Scope as for a **New board**: board facts, worksheet, comparator pages, reference-design diff, and the author's open questions.
+2. **Where to commit.**
+   - An open PR: `gh pr view <n> --json maintainerCanModify,headRepositoryOwner,headRefName`.
+     When `maintainerCanModify` is true, check out the contributor's branch (`gh pr checkout <n>`) and commit on it.
+     Otherwise branch `restructure-pr<n>` from the PR head, and say in the reviewer notes that the commits must reach the author as a PR against their branch.
+   - A page on `main` with no PR: branch from `upstream/main` as `docs-<stem>-template`.
+   - Commit, and push only when the invocation asks for it ("... and push") **and** every commit changes only English docs: files under `docs/en/` and their images under `docs/assets/` (`git diff --name-only <start>..HEAD`).
+     When a commit touches anything else (a board or source file, a translation under `docs/<lang>/`), don't push: say which files stop it in the reviewer notes.
+     Never push otherwise: the branch is someone else's, or a new PR is the user's to open.
+3. **Sources.** The board files at the head, and the manufacturer's documents, in this order:
+   1. **The manufacturer's user guide**, first: from a link on the page or the PR, or the user, or else found on the manufacturer's site.
+   2. **Everything the PR links**: in its description, its comments and review threads, and on the page (datasheets, product pages, schematics, pinout sheets).
+   3. Any other URL or file the user passes.
+
+   Board source settles what PX4 configures (ports, outputs, buses, protocols, defaults); the manufacturer settles the hardware (ratings, dimensions, connectors, which part is fitted).
+   Among the manufacturer's documents, the user guide wins; where another document disagrees with it, keep the guide's value and add an author comment.
+   Every value taken from a source cites it (file:line, or URL) in the reviewer notes.
+
+### Filename rule
+
+The page is named after its board directory, `boards/<vendor>/<board>/`, prefixed with the manufacturer, all lower case:
+
+- **`<vendor>` is the manufacturer**: `<vendor>_<board>.md`, the build target without `_default` (`boards/micoair/h743-v3/` → `micoair_h743-v3.md`).
+- **`<vendor>` is a brand or product line, not the manufacturer**: `<manufacturer>_<vendor>_<board>.md` (`boards/narinfc/h7/`, made by VoloLand → `vololand_narinfc_h7.md`).
+- **Built from `boards/px4/`** (a reference-design target several boards share): `<manufacturer>_<product>.md`, the product name's words joined by underscores, with its hyphens kept (`px4_fmu-v6x` for the Holybro Pixhawk 6X Pro → `holybro_pixhawk6x_pro.md`).
+- **Several pages for one board** (one per OS, say): the board's name, then a suffix for each page (`scumaker_pilotpi.md`, `scumaker_pilotpi_rpios.md`).
+
+The manufacturer is the company that sells the board now, under its current name (`cubepilot`, never `hex`), written as on sibling pages from the same manufacturer.
+A page with no manufacturer (a standard, such as `pixhawk_autopilot_bus.md`) keeps its name.
+When the manufacturer can't be settled from the page, the PR or the manufacturer's site, keep the name the page has and ask in the reviewer notes.
+The rule wins over sibling and existing names.
+
+**When to rename.**
+Rename automatically only a page the PR adds for a new board, including on someone else's PR.
+Never rename any other page: when its name breaks the rule, add a reviewer note giving the name the rule gives and why (with the redirect it would need), and rename it in a further commit only if the reviewer agrees.
+
+### Commits
+
+One commit per step, skipping a step with nothing to change.
+Run Prettier over the changed `.md` files before each commit.
+Use the clone's `commit` skill: `docs(boards): <description>`, with the `Assisted-by:` trailer.
+
+1. **Rename**, when the file name breaks the filename rule and the page is one the PR adds for a new board ("When to rename" above).
+   - `git mv` the page, and update every link to it under `docs/en/` (`grep -rn "<old-stem>.md" docs/en`), including `SUMMARY.md`, `_sidebar.md`, the category page and release notes.
+     Never edit `docs/<other-lang>/`.
+   - Leave a redirect only when the old name is in a published release.
+     Check each `release/<x.y>` branch in the docs Version menu (`docs/.vitepress/navbar.json`), and any newer `release/<x.y>` upstream, with `git ls-tree upstream/release/<x.y> -- docs/en/flight_controller/<old-stem>.md`.
+     When one has it, the old path keeps a stub, `<Redirect to="../flight_controller/<new-stem>" />` then `<!-- <yyyy> -->` (as `arkv6x.md` does), so a reader switching versions lands on the right page.
+     Otherwise just move the file: links on `main` are expected to move.
+   - Rename `docs/assets/flight_controller/<old-stem>/` to match (T-P5) and update the image paths, unless a file outside `docs/en/` references it (a translation): then leave it and add a reviewer note.
+2. **Template structure.** Reorder into skeleton order, and rename headings and add anchors (T-P1, T-P9), changing no other text.
+   Fix only the in-page links a renamed anchor breaks (T-P10).
+   - Add a placeholder stub ("Stubs for missing sections" in `references/page-template.md`) for each missing skeleton section, and for a missing *(if present)* section only when board source shows the board has the feature.
+   - A section with no skeleton slot goes where it fits best: an accepted extra section in its stated place, otherwise after the closest skeleton section, or as a `###` under it.
+     Add a reviewer note on its heading asking whether the location is right.
+   - A flat `## Key Features` list stays as one block here; commit 3 breaks it up.
+   - Remove a `## Supported Platforms / Airframes` section (T-P12), the one deletion; quote its text in the reviewer notes.
+   - Check no text was lost: diff the sorted non-heading lines of the old and new page, allowing only the stubs and the removed section.
+3. **Specifications.** Write `## Specifications {#specifications}` in the model form (T-S1–T-S6 and the model block in `references/page-template.md`).
+   - Every fact from the old Specifications or features list goes under its label.
+     A fact that fits no label goes in the closest sub-section as its own entry, with a reviewer note.
+   - Fill the labels from board source and the manufacturer's documents.
+   - A label every board has (Main FMU processor, IMU, Barometer, Magnetometer, PWM outputs, Serial ports, I2C buses, SPI buses, USB, RC input, Parameter storage, Input voltage, Current draw, Power monitoring, Dimensions, Weight) whose value no source gives is `TBD`, with an author comment.
+     A conditional label (Code store, IO processor, Heater, CAN buses, Ethernet, SD card, Form factor, Mounting hole spacing, operating temperature) is added only when a source shows the board has it.
+   - Where the page and a manufacturer document disagree, keep the page's value and add an author comment with a suggestion.
+     Where the page and board source disagree, write the board-source value and add an author comment giving the old value and the evidence.
+   - Manufacturer information that has no label isn't added.
+     When some of it is worth having, add one reviewer note on the Specifications heading suggesting which items to add.
+4. **Other sections.** Fill the rest from board source and the manufacturer's documents, by their checks: Power and Voltage Ratings, PWM Outputs, Serial Port Mapping, Radio Control (T-RC0–T-RC8), GPS & Compass, Telemetry, CAN, OSD, PX4 Bootloader Update, Building Firmware, Debug Port, Further Information.
+   - Replace a stub when its content is settled; a stub that can't be filled stays, with an author comment saying what's needed.
+   - Disagreements as in commit 3.
+   - A section added beyond the skeleton and the accepted extra sections gets a reviewer note asking whether to keep it.
+5. **Strict fixes.** Before this commit, run the three lenses over the page (New board mode), `px4-doc-review`'s grammar-style, structural and hardware-accuracy lenses over the page (read-only, as that skill dispatches them), the link check, and the final pass (`px4-doc-review` references).
+   Apply only what has one possible fix: a repeated word, a duplicated line or paragraph, doubled punctuation, broken markup (an unclosed backtick or bold), a misspelt common word (never a British or American variant, or a product name), unit spacing (one change for the page), and links these commits broke.
+   Every other finding goes to a review: a fact or missing content to the author; a template-versus-comparator disagreement, and every prose finding, to the reviewer notes.
+   Prose findings are never applied or sent to the author directly: the reviewer chooses which to pass on.
+
+### When the PR has no page
+
+In place of commits 1 and 2, create `docs/en/flight_controller/<stem>.md`, named by the filename rule, with the H1 (`# <Manufacturer> <Product>`, the full product name), the badge, the manufacturer warning, the opening description, `## Specifications` with every sub-section, and a placeholder stub for each other skeleton section.
+Add it to `SUMMARY.md`, `_sidebar.md` and its category page (`references/sibling-comparison.md`).
+Then run commits 3 to 5.
+The author review's body asks the author to complete the page, listing what blocks the PR: the submission checklist's `no` items (hero image, pinouts, block diagram, ...).
+
+### Reviews
+
+Both are terse: one sentence per item, and a `suggestion` block where the answer is known.
+
+**Reviewer notes**, for the user, written to a file outside the clone (the session scratchpad when there is one) and shown in chat, in this order:
+
+1. The branch, the commits made (short SHA and message), and whether they were pushed or can be pushed to the PR
+2. Placement questions, each with `file:line`: a section placed outside the skeleton, a Specifications entry that fits no label, a section added beyond the template
+3. Manufacturer items worth adding to Specifications
+4. Proposed additions to "Accepted extra sections" in `references/page-template.md`, for a placed section that will recur on other boards. A proposal only: never edit the template in this mode.
+5. The rename, redirect and asset-folder decisions, and the text of a removed Supported Platforms section
+6. Template-versus-comparator disagreements
+7. Prose findings, as one `Line | Issue | Severity | Suggestion` table sorted by line, for the reviewer to choose which go to the author
+8. The author review draft, for the user to edit
+
+**Author review**, drafted, then posted to the PR only after the user approves it and the commits are pushed (line comments must land on lines in the PR's diff at the pushed head):
+
+- One line comment per item, on its line: each `TBD`, each stub still unfilled, each disagreement with a manufacturer document (with a `suggestion`), each board-source correction (the old value and the evidence), each question only the manufacturer can answer.
+- Items with no line (a missing hero image or pinout, a file the PR doesn't change, answers to the author's own questions, numbered as they numbered them) go in the review body.
+- Apply the user's answers to the reviewer notes first: a placement they reject is moved in a further commit before the review is posted.
+- Create it as a pending review (`gh api repos/PX4/PX4-Autopilot/pulls/<n>/reviews`, no `event`) for the user to submit, unless they ask for it posted.
+  GitHub allows one pending review per user per PR: if one exists, say so rather than overwrite it.
+- End the body with `<!-- ai-review skill=px4-board-doc-review round=initial -->`.
+- For a page on `main` with no PR, there's no author review: its items join the reviewer notes, ready for the description of the user's PR.
 
 #### Handoff to px4-doc-review
 
