@@ -9,36 +9,24 @@ The written source for most of this is the devguide's `en/guide/define_xml_eleme
 
 Every `MAV_CMD` param a command doesn't use is reserved for future extension, and the value senders put in it decides forever what "not set" looks like on the wire (devguide, "Reserved/Undefined Parameters").
 
-### Project policy (convention — stricter than the devguide)
+### Rule: unused params are not declared (devguide)
 
-The devguide still says an omitted param means `default="0"`. The project's preferred sentinel for "not set" is instead:
+The devguide ("Reserved/Undefined Parameters" in `en/guide/define_xml_element.md`, changed in mavlink-devguide#800, 2026-11) says: "All params that a command does not use are _reserved_, and are not declared in the XML." The `reserved` param attribute is documented as "Do not use" (`en/guide/xml_schema.md`).
+A reserved param is sent with the "no action" sentinel:
 
 | Params | Sentinel |
 | --- | --- |
 | 1–4, 7 (always `float`) | `NaN` |
 | 5, 6 | `INT32_MAX` when sent in `COMMAND_INT`/`MISSION_ITEM_INT` (`int32`); `NaN` when sent in `COMMAND_LONG` (`float`) |
 
-Phrase the 5/6 sentinel exactly as the precedent in common.xml does (`MAV_CMD_DO_ORBIT`, commit 0761b306): "INT32_MAX (COMMAND_INT) or NaN (COMMAND_LONG)".
+When a used param needs to state the 5/6 sentinel, phrase it exactly as the precedent in common.xml does (`MAV_CMD_DO_ORBIT`, commit 0761b306): "INT32_MAX (COMMAND_INT) or NaN (COMMAND_LONG)".
 
-**Current rule: list unused params explicitly.**
-Until this sentinel is agreed as the protocol-wide default, a **new** command must declare every unused param, so readers and generators can see the sentinel instead of assuming 0:
-
-```xml
-<param index="3" reserved="true" default="NaN"/>
-<param index="5" reserved="true">Reserved. INT32_MAX (COMMAND_INT) or NaN (COMMAND_LONG).</param>
-```
-
-The `default` attribute holds one value, so params 5/6 state their two sentinels in the param text rather than setting `default`.
-
-**Rule once the default is agreed: omit unused params.**
-When the sentinel above becomes the documented default for an omitted param, unused params on new commands should be **left out entirely**, and explicitly declaring one becomes a `minor` finding.
-That needs the devguide updated and pymavlink changed: the XSD (`mavschema.xsd`) sets no default value for a param's `default` attribute, but `pymavlink/generator/mavparse.py` hard-codes `0` — for a param with no `default` attribute, for a reserved param with none, and for every omitted param it synthesises as `Reserved (default:0)`.
-Until that changes, an omitted param, or a reserved one with no `default` attribute (including the params 5/6 form above), is treated by the generator as default 0 whatever its text says.
-To switch over, change this sub-section's "Current rule" and delete this paragraph. Nothing else in the skill depends on it.
+Don't propose declaring an unused param to "reserve" it for a later use: omitting it already reserves it. If the author should be told now how a future use will stay compatible, say that in the command description (e.g. "a receiver must reject a value other than NaN in param 4"), not by declaring the param.
 
 ### Checks
 
-- **New command, current rule:** an unused param that is omitted, or declared with `default="0"`, is `should-fix`. Suggest the explicit declaration above.
+- **New command, unused param declared** (with `reserved="true"`, an empty description, or text such as "Reserved"/"Empty"/"Unused") is `minor`: suggest deleting it. The toolchain treats it as reserved anyway and ignores its `default` and text (devguide, the info box after the `MAV_CMD_DO_JUMP` example).
+- **New command, an omitted param is correct.** Never report it, or the absence of a `default`.
 - **Params 5/6 given a single `default="NaN"`**, or text saying just "NaN", is `bug`, because NaN can't be sent in `COMMAND_INT`. They need the INT32_MAX/NaN pair.
 - **Params 5/6 must not carry data that needs a float** (fractions) for the same reason.
 - **Existing commands** keep the reserved defaults they were released with. Don't propose changing an existing reserved param's default: senders that haven't been updated already send the old value. That would be a `compatibility.md` break.
