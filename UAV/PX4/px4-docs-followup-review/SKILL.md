@@ -1,12 +1,13 @@
 ---
 name: px4-docs-followup-review
-description: Follow-up review of a PX4-Autopilot docs or board PR after an earlier (often AI-assisted) review round. Resolves review threads the author has fixed, pushes a commit with the unambiguously correct fixes (typos, formatting, changes the author has confirmed but not made), then posts one grouped review with inline comments and suggestions plus a summary listing the commit, non-line questions and still-outstanding threads. Use when the user asks for a follow-up, follow-on or re-review of a PX4 PR, or to "resolve fixed threads and post a review", or invokes /px4-docs-followup-review with a PR number.
+description: Follow-up review of a PX4-Autopilot docs or board PR after an earlier (often AI-assisted) review round. Resolves review threads the author has fixed, pushes a commit with the unambiguously correct fixes (typos, formatting, changes the author has confirmed but not made), then posts one grouped review with inline comments and suggestions plus a summary listing the commit, non-line questions and still-outstanding threads. When everything is addressed (or only very trivial items remain) it posts nothing and tells the user the PR is ready to approve. Use when the user asks for a follow-up, follow-on or re-review of a PX4 PR, or to "resolve fixed threads and post a review", or invokes /px4-docs-followup-review with a PR number.
 ---
 
 # PX4 docs follow-up review
 
 A follow-up round on a PR that has already had at least one review.
 The user has authorized these writes for this workflow: pushing one commit to the PR branch, resolving review threads, and posting one review.
+The review is posted only when the PR still needs the author (see step 5). Otherwise the user approves it themselves.
 This overrides the read-only rule in `px4-board-doc-review`, `px4-gnss-doc-review`, `px4-rangefinder-doc-review` and `px4-doc-review`. Use those skills' references as checklists, but do the writes described here.
 
 Argument: a PR number or URL (bare number means `PX4/PX4-Autopilot`). With no argument, use the PR for the current branch (`gh pr view`).
@@ -15,18 +16,31 @@ Argument: a PR number or URL (bare number means `PX4/PX4-Autopilot`). With no ar
 
 - `gh pr view <n> --json number,title,url,headRefName,headRepositoryOwner,maintainerCanModify,state,files`.
   Stop if the PR is closed or merged. If `maintainerCanModify` is false, skip the commit step and put the fixes in the review as suggestions instead; say so to the user.
-- Fetch all reviews, PR comments, and review threads (with `id`, `isResolved`, `isOutdated`, `path`, `line`, and each comment's `databaseId`, author, body) in one GraphQL query. Save it to the scratchpad; it's large.
+- Fetch all reviews, PR comments, and review threads (with `id`, `isResolved`, `resolvedBy { login }`, `isOutdated`, `path`, `line`, `originalLine`, and each comment's `databaseId`, author, createdAt, body) in one GraphQL query. Save it to the scratchpad; it's large.
 - Find the last review by the user. Its body lists what was asked and what was still open: that's the baseline.
+- Build the list of threads to check (step 2), and print every comment of each one in full:
+  - every thread opened in the last review, resolved or not
+  - every thread that was still unresolved when the last review was posted, or was listed in its "still open" section
+  - every other thread resolved since the last review, by anyone other than the user
+
+  Leave out only threads the user resolved (`resolvedBy` is the user's login): the user has accepted those.
+  Don't filter threads out by `isResolved` or by date alone.
 - Diff the branch from the commit that review covered to the PR head (`git fetch <fork-url> <branch>` first, and make sure the local branch matches the PR head). Exclude binaries from the text diff, but list them.
 
-## 2. Assess each open thread and each "still open" item
+## 2. Assess each thread from step 1
 
-For every unresolved thread and every item in the last review's "still open" list, decide from the diff and from the author's replies:
+For every thread on the step 1 list, and every item in the last review's "still open" list, decide from the diff, the current page and the author's replies:
 
 - **Fixed**: resolve it.
 - **Fixed except a mechanical remainder**: make the remainder in the commit, then resolve it.
 - **Partly answered**: leave it open, and say what's still missing in the outstanding list.
 - **Unanswered**: leave it open and list it as outstanding.
+
+A thread the author resolved still needs checking: resolving it isn't the same as addressing it.
+Accept it only if every question and suggestion in it was addressed, either by a change on the current page (check the page, not only the diff) or by a reply in the thread.
+A reply that answers one question in a comment that asks two leaves the other open.
+If something was missed, don't reopen the thread: list it under "Still open from earlier reviews", say it was resolved, and say what's still missing.
+In the report to the user (step 6), list each thread the author resolved with your verdict.
 
 Check the author's new changes for regressions and new issues too:
 - the board files (`boards/<vendor>/<board>/`), for dead code or leftovers the change exposed
@@ -73,7 +87,18 @@ Then:
 
 Use `resolveReviewThread` (GraphQL) for each thread judged fixed in step 2, after the commit is pushed.
 
-## 5. Post one grouped review
+## 5. Post one grouped review, unless the PR is ready to approve
+
+First decide whether the PR is ready to approve.
+It is ready when, after the commit, the outstanding list is empty, or holds only very trivial items, and CI is green.
+A very trivial item is one the PR can merge without: an optional suggestion the author declined or ignored, or a small wording or style preference.
+These are never trivial: a fact the author still has to confirm, a missing or wrong section, an image that needs cropping, a broken link, and failing CI.
+
+**Ready to approve:** don't post a review, and don't reply in any thread.
+Do the commit (step 3) and resolve the fixed threads (step 4) as usual, then go to step 6 and tell the user it's ready to approve.
+The user approves it themselves.
+
+**Otherwise**, post the review as below.
 
 Post with `gh api repos/PX4/PX4-Autopilot/pulls/<n>/reviews --input <json>`, using `event: "COMMENT"` and `commit_id` set to the full SHA of the new head.
 
@@ -94,9 +119,17 @@ Don't reply inside existing threads. A follow-up on an open thread goes in the "
 
 ## 6. Report to the user
 
-Give the review link, then:
+**Ready to approve:** start with "Ready to approve" and one line on why, then:
+- the commit SHA and a line for each change, if there was a commit. The author hasn't been told about it, so the user may want to mention it when approving.
+- the threads resolved
+- the threads the author resolved, each with whether the change or reply addressed it
+- the very trivial items left, if any, each in one line, with why they don't block the merge
+- anything you couldn't verify
+
+**Review posted:** give the review link, then:
 - the commit SHA, and a line for each change
 - the threads resolved
+- the threads the author resolved, each with whether the change or reply addressed it
 - each inline comment, in one line
 - the outstanding list
 - anything you couldn't verify (blocked URLs, unrendered assets), and any mistake made while posting
