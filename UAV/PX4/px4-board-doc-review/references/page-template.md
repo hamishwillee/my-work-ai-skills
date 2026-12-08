@@ -284,6 +284,7 @@ Model, for a PAB module with an optional PX4IO:
 | T-W4 | A link to [Battery and Power Module Setup](../config/battery.md). | `minor` |
 | T-W5 | Each power function is attributed to the board that has it. On a module, input selection, protection and the power connectors are the carrier's, so the carrier is the subject of the sentence ("The carrier selects between `POWER1`, `POWER2` and USB"). | `minor` |
 | T-W6 | When the manufacturer's own power module for this board uses a different monitor chip from the one enabled by default, the page gives the parameters that switch it (for example [SENS_EN_INA226](../advanced_config/parameter_reference.md#SENS_EN_INA226) to 0 and [SENS_EN_INA238](../advanced_config/parameter_reference.md#SENS_EN_INA238) to 1), or links the power module page that does. | `minor` |
+| T-W7 | When `rc.board_defaults` sets `CBRK_SUPPLY_CHK` to `894281` (`board-sources.md`, "Supply check circuit breaker"), the Power section has this warning: "::: warning<br>This board can't sense its 5V supply, so the [power supply check circuit breaker](../config/safety.md#power_supply_check_circuit_breaker) is set by default.<br>PX4 still measures the battery, but gives no battery warnings and triggers no battery failsafes.<br>:::". If the board does sense its 5V supply and still sets the breaker, ask the author why rather than use the stock text. | `bug` if missing: a reader can't tell the vehicle has no battery failsafe |
 
 ### Voltage Ratings {#voltage_ratings}
 

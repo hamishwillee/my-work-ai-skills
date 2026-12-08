@@ -27,6 +27,7 @@ A value the files don't settle is written `unknown` with what was searched, neve
 | RC drivers built; RC protocols enabled by default | | |
 | IMUs, barometers, magnetometers (bus, internal/external, revision-specific) | | |
 | Power inputs; monitor type and chips; enabled by default | | |
+| Supply check circuit breaker set by default; 5V supply sensed | | |
 | I2C buses (external/internal), SPI buses, CAN buses | | |
 | Ethernet, SD card, heater, OSD, USB | | |
 | Differences from `boards/px4/<design>/` | | |
@@ -62,6 +63,7 @@ A value the files don't settle is written `unknown` with what was searched, neve
 | DShot | `default.px4board`, `src/timer_config.cpp`, defconfig | `CONFIG_DRIVERS_DSHOT=y`, and a DMA entry on the timer (`initIOTimer(Timer::TimerN, DMA{DMA::IndexX})`); a timer without one can't do DShot. See "DShot by chip family" below. IO outputs never support DShot. |
 | Bidirectional DShot | `src/timer_config.cpp`, defconfig | Needs DShot on the output and capture DMA on its timer channel; see "DShot by chip family". |
 | Power inputs and monitoring | `src/board_config.h`, `init/rc.board_sensors`, `default.px4board` | `BOARD_NUMBER_BRICKS` (power inputs); `BOARD_HAS_NBAT_V` / `_I` (a `d` suffix means digital); the monitor drivers started in `rc.board_sensors` (`ina226`, `ina228`, `ina238`); `board_adc` for analog. When `rc.board_sensors` chooses between monitors by parameter (`SENS_EN_INA226`, ...), the one set with `param set-default` in `rc.board_defaults` is the default. Check the manufacturer's own power modules too (`docs/en/power_module/<vendor>_*.md`): one with a different monitor chip from the default needs its enabling parameters on the page (T-W6), and its driver built. |
+| Supply check circuit breaker | `init/rc.board_defaults`, `src/board_config.h` | `param set-default CBRK_SUPPLY_CHK 894281` sets the breaker by default (T-W7). It disables the commander's power supply checks (`powerCheck.cpp`) and also its battery checks, warnings and failsafes (`batteryCheck.cpp`), though the battery is still measured and reported. Boards set it because they can't sense their 5V supply: no `ADC_SCALED_V5_SENSE` in `board_config.h`, so the 5V rail reads 0V, and without `BOARD_ADC_USB_CONNECTED` no `system_power` is published at all. Either way the power checks block arming unless the breaker is set, so the user can't clear it. A board that defines `ADC_SCALED_V5_SENSE` and still sets the breaker needs a reason from the author. |
 | CAN buses | defconfig, `default.px4board` | `CONFIG_<CHIP>_FDCAN<n>=y` or `..._CAN<n>=y`; `CONFIG_DRIVERS_UAVCAN=y` |
 | Ethernet | `default.px4board`, defconfig | `CONFIG_BOARD_ETHERNET=y`, `CONFIG_NET=y`. The speed isn't in board source; take it from the manufacturer. |
 | SD card | defconfig, `src/board_config.h` | `CONFIG_MMCSD=y` means an SD or eMMC device. An eMMC reset or enable GPIO in `board_config.h` (`GPIO_EMMC_nRESET`) means soldered-down eMMC, not a removable slot; check the manufacturer before writing "MicroSD slot". |
