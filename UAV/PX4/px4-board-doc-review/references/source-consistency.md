@@ -85,6 +85,7 @@ Take the page's word for it unless the pinout on the page contradicts it; a cont
 - The number of power inputs matches `BOARD_NUMBER_BRICKS`.
 - On a module, input selection, protection and the power connectors belong to the carrier; a sentence that makes the module do them is `minor` (T-W5).
 - The manufacturer's own power modules for this board use the monitor enabled by default, or the page gives the parameters that switch it (T-W6, `minor`).
+- The supply check circuit breaker warning is on the page exactly when `rc.board_defaults` sets `CBRK_SUPPLY_CHK` (T-W7): missing on a board that sets it, or present on one that doesn't, is `bug`.
 
 ### Build targets
 
