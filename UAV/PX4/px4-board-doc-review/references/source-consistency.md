@@ -29,6 +29,13 @@ Cite the check ID alongside the board-file evidence (`T-U2; default.px4board:6 C
 - Every `CONFIG_BOARD_SERIAL_*` in `default.px4board` has a row, plus the debug console (`CONFIG_<UART>_SERIAL_CONSOLE`) and, if there's a PX4IO, the IO link (`PX4IO_SERIAL_DEVICE`).
 - Each row's UART and `/dev/ttyS*` agree with the defconfig ordering rule in `board-sources.md`.
 - Each row's port name is the label printed on the board as the page uses it elsewhere (`TELEM1`, not `TEL1`, which is the Kconfig spelling), and the page is consistent with itself.
+- A generic port's number matches its UART: `CONFIG_BOARD_SERIAL_URT<n>` is on the device whose UART is UART<n> (USART<n>, LPUART<n>), worked out by the ordering rule.
+  A mismatch, such as `URT6` on UART7's device (left from before `URT1`–`URT9` existed), makes _QGroundControl_ list the port printed `UART7` as `UART 6`.
+  It's a firmware question, not a docs finding: report it below the tables, naming the `URT<n>` that matches, for the reviewer to raise with the author.
+  Don't suggest page text that explains the mismatch: once the board file is fixed, the page describes the corrected name.
+- A port printed with a UART number and no function (`UART5`, `T5`/`R5`) but configured with a function label (`TEL3`) is listed in _QGroundControl_ under the function name, not the printed one.
+  On a new board, ask below the tables whether it should be `URT<n>` (`docs/en/hardware/serial_port_mapping.md`).
+  On an existing board, don't raise it: changing the label drops every setting assigned to the port.
 - Flow-control claims ("TELEM1 has full flow control") are backed by RTS/CTS definitions for that UART.
 - Two labels mapped to the same device (for example `CONFIG_BOARD_SERIAL_RC` and `PX4IO_SERIAL_DEVICE` both `/dev/ttyS5`): first check the reference board (`boards/px4/<design>/`).
   If it does the same, the board inherited it and there's nothing to report; the page should describe it the way its reference-design siblings do.

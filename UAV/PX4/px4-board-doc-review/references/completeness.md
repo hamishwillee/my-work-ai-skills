@@ -56,6 +56,10 @@ Contributors rarely add it and maintainers often do it at release time, so a mis
 
 That's the form `releases/1.18.md` uses; check the newest release notes for the form in use before suggesting it.
 
+A PR that changes the serial label of a port on an existing board (`CONFIG_BOARD_SERIAL_URT6` to `URT7`, `TEL3` to `URT5`) changes the port's index, so every setting assigned to it (`MAV_n_CONFIG`, `GPS_n_CONFIG`, `DSHOT_TEL_CFG`, its `SER_*_BAUD`) is lost on upgrade.
+It needs an entry in the upgrade guide of `docs/en/releases/main.md` naming the boards and the old and new _QGroundControl_ labels; a missing entry is `bug`.
+Model: the `UART 6` entry from PX4-Autopilot#30290.
+
 ## Anchoring findings
 
 A missing item anchors to where it would go: the heading it belongs under, the line in `SUMMARY.md` or the category page where the entry would sit alphabetically, or line 1 of the page for a page-level gap.
