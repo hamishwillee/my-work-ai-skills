@@ -329,7 +329,7 @@ Under Assembly, as `###`. Many existing pages have it as a `##` section before S
 
 | ID | Check | Severity |
 | --- | --- | --- |
-| T-U1 | A table with columns `UART`, `Device`, `Port` (and `Flow Control` when any port has it), one row per configured UART, in `/dev/ttyS*` order. The Port column uses the short port names (`TELEM1`, `GPS1`, `RC`), the common form on board pages. Text that tells the reader which value to choose in the UI uses the label the UI shows, from `Tools/serial/generate_config.py` (`Radio Controller`, `TELEM 1`, `UART 6`). Don't report the two as inconsistent. | `style` for form |
+| T-U1 | A table with columns `UART`, `Device`, `Port` (and `Flow Control` when any port has it), one row per configured UART, in `/dev/ttyS*` order. The Port column uses the short port names (`TELEM1`, `GPS1`, `RC`), the common form on board pages; a generic `URT<n>` port is written as printed, usually `UART<n>`. Text that tells the reader which value to choose in the UI uses the label the UI shows, from `Tools/serial/generate_config.py` (`Radio Controller`, `TELEM 1`, `UART 7`). Don't report the two as inconsistent. | `style` for form |
 | T-U2 | Every row matches board source, including the debug console and the PX4IO link (`source-consistency.md`, "Serial port mapping"). | `bug` |
 | T-U3 | An info note after the table names the UART the bootloader enables and its port label, as the only port `px4_uploader.py` can flash over (`board-sources.md`, "Bootloader UART"). Model: `ark_v6x.md#serial_port_mapping`. | `minor` |
 
