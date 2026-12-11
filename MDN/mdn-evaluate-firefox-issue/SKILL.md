@@ -1,6 +1,6 @@
 ---
 name: mdn-evaluate-firefox-issue
-description: Evaluates an MDN Firefox release-tracking issue (an mdn/content issue labelled "Firefox NNN" that lists Gecko bugs) and writes a report of what the linked Bugzilla bug(s) deliver — feature overview, release channel and platform, preferences, browser-compat-data status and PRs, related MDN issues and PRs, the docs affected (delivered and not delivered), the Experimental features page, and a suggested Firefox release note. Use when the user runs /mdn-evaluate-firefox-issue, gives an mdn/content issue number or URL and asks what it delivers, or asks to evaluate or triage a Firefox docs issue. Read-only apart from the report file. Use mdn-pr-review instead to review a PR's docs.
+description: Evaluates an MDN Firefox release-tracking issue (an mdn/content issue labelled "Firefox NNN" that lists Gecko bugs) and writes a report of what the linked Bugzilla bug(s) deliver — feature overview, release channel and platform, preferences, browser-compat-data status and PRs, related MDN issues and PRs, the docs affected (delivered and not delivered), the Experimental features page, and an evaluation of the Firefox release note (accuracy, completeness and structure against similar earlier notes, preferring the existing pre-approved wording when it is reasonable). Use when the user runs /mdn-evaluate-firefox-issue, gives an mdn/content issue number or URL and asks what it delivers, or asks to evaluate or triage a Firefox docs issue. Read-only apart from the report file. Use mdn-pr-review instead to review a PR's docs.
 argument-hint: "[mdn/content issue number or URL]"
 allowed-tools: Bash(gh issue view:*) Bash(gh issue list:*) Bash(gh pr list:*) Bash(gh pr view:*) Bash(gh search:*) Bash(gh api:*) Bash(curl -s:*) Bash(git -C:*) Bash(grep:*) Bash(code:*)
 ---
@@ -120,24 +120,51 @@ For each bug:
 - Link to each matching section (`https://developer.mozilla.org/en-US/docs/Mozilla/Firefox/Experimental_features#<anchor>`).
 - Propose additions, table updates (Nightly, Developer Edition, Beta and Release rows, each with version added and whether it's enabled by default), or removal once the feature ships on Release on all platforms.
 
-### 9. Check release notes
+### 9. Evaluate the release note
 
 - Look in the bug for a release-note request or suggestion: the `relnote-firefox` flag, and comments with "Release Note Request" or suggested wording.
 - Check the release's notes (`files/en-us/mozilla/firefox/releases/<NNN>/index.md` at `upstream/main` and in open PRs), and earlier releases' notes, for entries on this feature.
   Search for the bug ids and the preference names.
-- Suggest release-note text that matches what is actually delivered:
-  - **Nightly-only or pref-gated work** goes under `## Experimental web features`, in this form:
+Release notes are generated at the start of each cycle, so there is usually already a note.
+Your job is to evaluate the note that exists, not to write a new one.
+An existing note has already been reviewed and approved, so keep it if it is reasonable, and propose a change only for a real reason.
 
-    ```md
-    - **Feature name** (Nightly): `pref.name`
+1. **Define the expected note first,** before reading the existing one closely, so that the existing wording doesn't anchor you.
+   - Base it on what you found was actually delivered (steps 2–4), not on the bug summary.
+   - Take the shape from similar finalized notes: the same section (for example `#### Media, WebRTC, and Web Audio`) and the same kind of change (a new property, a new interface, a new constructor option, a removal, a pref-gated feature) in the notes of recent releases.
+     Use finalized notes from earlier releases (`git -C <content clone> log upstream/main -- files/en-us/mozilla/firefox/releases/`), and the writer's own release-note PRs (`gh pr list --repo mdn/content --state all --author <writer's GitHub login> --search "Relnote in:title"`).
+     Don't use other generated notes from the same release as models: they are drafts.
+   - Write down the expected parts:
+     - **Placement:** the `###` heading and any `####` subheading (`#### DOM`, `#### Media, WebRTC, and Web Audio`, `#### Removals`, and so on), or `## Experimental web features` for Nightly-only or pref-gated work.
+     - **What is now supported:** each delivered entity named and linked with an MDN macro (`{{domxref()}}`, `{{cssxref()}}`, `{{HTMLElement()}}`, `{{httpheader()}}`). If the whole feature is delivered, link the API overview or guide. If only part is, name only the delivered parts.
+     - **What it lets developers do:** one sentence on the use or benefit.
+     - **Limits and caveats**, only if they apply: parts not delivered, platforms not supported, a breaking change ("Code that … will need to be updated"), and what something replaces.
+     - **Bug links:** `([Firefox bug NNNNNNN](https://bugzil.la/NNNNNNN)).` at the end, with several bugs separated by commas.
+     - **Experimental entries** take this form, with the pref in code and an indented paragraph:
 
-      Short description of what is enabled and what it lets developers do.
-      ([Firefox bug NNNNNNN](https://bugzil.la/NNNNNNN)).
-    ```
+       ```md
+       - **Feature name** (Nightly): `pref.name`
 
-  - **Released work** goes under the matching `### HTML`, `### CSS`, `### APIs` (and so on) heading, as one bullet ending with `([Firefox bug NNNNNNN](https://bugzil.la/NNNNNNN)).`
-  - If the whole feature is delivered, the note can link to the API overview or guide. If only part is, name and link only the delivered parts.
-  - Use MDN macros (`{{domxref()}}`, `{{cssxref()}}`, `{{HTMLElement()}}`) and one sentence per line.
+         Short description of what is enabled and what it lets developers do.
+         ([Firefox bug NNNNNNN](https://bugzil.la/NNNNNNN)).
+       ```
+
+2. **Compare the existing note with the expected one,** on each of these points:
+   - **Accuracy:** every claim is true of what was delivered (check each against the code, the tests and the spec); the release, channel and platform are right; it is in the right section (released or experimental).
+   - **Completeness:** every delivered entity a developer would use is mentioned; important limits are stated.
+   - **No overclaiming:** it doesn't name or link parts that weren't delivered, and doesn't present a partial feature as complete.
+   - **Structure:** placement, macro use, the bug link format, and the order of the parts.
+   - **Links:** each macro and link targets a page or anchor that exists at `upstream/main`. A link to a page that the docs work for this issue will create is expected; say which pages it depends on, rather than calling it an error.
+   - **Readability:** clear at a high-school reading level, with jargon explained.
+   - **Line style:** finalized notes use both one sentence per line and the whole bullet on one line. Neither is wrong, so don't propose a change only for line style.
+
+3. **Give a verdict:** keep as is, keep with small fixes, or replace.
+   For every possible change you considered, give the reasons for and against making it, and say whether you recommend it.
+   A change is worth making for an error, a missing important fact, an overclaim, or a broken link that won't be fixed by the docs work.
+   Wording preferences alone are not worth it.
+   Show any recommended changes as a Markdown diff or a replacement bullet.
+
+If there is no note at all, give the expected note from step 1 as the suggested text.
 
 ## The report
 
@@ -177,7 +204,13 @@ Use these sections, in this order:
 <matching sections (links), and proposed additions, updates or removals>
 
 ## Release note
-<existing or requested notes (links), earlier notes and experimental entries (links), suggested text>
+<existing note (link, section and text) or "none"; requests in the bug; earlier notes and experimental entries (links)>
+### Expected note
+<the note you defined in step 1, with the similar notes you modelled it on (links)>
+### Evaluation
+<one line each for accuracy, completeness, overclaiming, structure, links, readability>
+### Verdict
+<keep / keep with small fixes / replace; each possible change with reasons for and against, and whether you recommend it; recommended changes as a diff or replacement bullet>
 ```
 
 Rules for the report:
