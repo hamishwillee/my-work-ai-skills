@@ -17,6 +17,7 @@ Exceptions: table rows and YAML frontmatter values stay on one line each (markdo
 - Rangefinder facts and comparator pages are established once, by the main agent, in Scope, and passed to every lens.
   Don't move that work into a lens: three lenses deriving the driver or the model list independently will disagree.
 - Headings that mean the same as one on a flight-controller page use the board template's heading and anchor (`page-template.md`, "In common with flight-controller pages").
+  The GNSS and power module templates (`../px4-gnss-doc-review`, `../px4-power-module-doc-review`) share these headings too: when one is renamed here, rename it there.
   When either template renames one, change both.
 - `references/page-template.md` is the standard: the skeleton, its standard wording, and every numbered check live there, and nowhere else.
   A lens file says which half of a check it owns (completeness: present and well-formed; source-consistency: correct) but never restates the check.

@@ -11,13 +11,13 @@ Exceptions: table rows and YAML frontmatter values stay on one line each (markdo
 ## Editing this skill
 
 - This skill is modelled on `../px4-rangefinder-doc-review`, which is modelled on `../px4-board-doc-review`: the same Scope → Dispatch → Report shape, the same three lenses, the same report, the same update mode.
-  A change to how any of them orchestrates or reports is usually worth making in all three.
+  A change to how any of them orchestrates or reports is usually worth making in all of them, and in `../px4-power-module-doc-review`, which is modelled on this one.
 - `SKILL.md` orchestrates; `references/*.md` hold the rules each lens applies.
   Changing what a lens checks usually means updating both the lens file and, if the lens's inputs change, the Dispatch prompt in `SKILL.md`.
 - GNSS facts, the facts worksheet and comparator pages are established once, by the main agent, in Scope, and passed to every lens.
   Don't move that work into a lens: three lenses deriving the protocol or its detection independently will disagree.
-- Headings that mean the same as one on a flight-controller or rangefinder page use the same heading and anchor (`page-template.md`, "In common with other hardware pages").
-  When any of the three templates renames one, change all of them.
+- Headings that mean the same as one on a flight-controller, rangefinder or power module page use the same heading and anchor (`page-template.md`, "In common with other hardware pages").
+  When any of the four templates renames one, change all of them.
 - `references/page-template.md` is the standard: the skeleton, its standard wording, and every numbered check live there, and nowhere else.
   A lens file says which half of a check it owns (completeness: present and well-formed; source-consistency: correct) but never restates the check.
   Check IDs are cited in reports, so don't renumber an existing check; add new ones at the end of their section, and retire an old one by deleting it rather than reusing its ID.

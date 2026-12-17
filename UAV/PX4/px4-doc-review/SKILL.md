@@ -66,7 +66,7 @@ Read `references/shared.md` yourself before reporting: merging findings and coun
 **A local branch instead of a PR.** When the reviewer asks for a review of a branch rather than a PR, diff the branch against its merge-base with `main` (`git merge-base HEAD upstream/main`, or `origin/main`), and fill the lens prompts' PR slots with the branch name, merge-base and head SHA.
 There is no PR description or linked issue to read; say so below the tables.
 When a commit on the branch only moves text (a restructure's first commit), tell the lenses to review the whole page as if every line had changed.
-Hand board, rangefinder and GNSS pages to their skills in their local-branch modes.
+Hand board, rangefinder, GNSS and power module pages to their skills in their local-branch modes.
 
 A bare PR number means `PX4/PX4-Autopilot`; any other repo has to be named, as `owner/PX4-Autopilot#456` or a full URL (a PR opened from a fork is still identified by its number on `PX4/PX4-Autopilot`, since that's the base repo the PR lives against).
 
@@ -94,7 +94,7 @@ Include its findings in this report as their own captioned section, **uORB messa
 **Parameter descriptions go to `px4-param-review`.**
 When the PR adds or changes a parameter definition (a `module.yaml` or `*_params.yaml` under `src/` whose change touches a `parameters:` definition, or a `PARAM_DEFINE_*` comment block in a `.c` file), or changes `docs/en/advanced_config/parameter_reference.md`, don't review the parameter text with this skill's lenses.
 Run the `px4-param-review` skill on the same PR instead, passing it the PR number, head and base SHAs, and changed-file list: it holds the parameter description standard, checks every rewritten description for lost facts, and runs the schema validator.
-Include its findings as their own captioned section, **Parameter description review**, after the detailed per-file review and after any board, rangefinder or GNSS section, before any uORB section: its triage lines (parameter counts and size change), then its findings as per-file tables in this skill's format, then its dropped-content note.
+Include its findings as their own captioned section, **Parameter description review**, after the detailed per-file review and after any board, rangefinder, GNSS or power module section, before any uORB section: its triage lines (parameter counts and size change), then its findings as per-file tables in this skill's format, then its dropped-content note.
 Leave the definition files and the parameter reference out of this skill's triage and per-file tables, and add one line to the triage summary giving its bug count, so the opening count isn't read as the whole PR's.
 A changed `docs/en/` page that mentions a parameter is still this skill's to review; the flight-behavior lens checks what it says about the parameter.
 
@@ -120,8 +120,15 @@ Include what it returns as its own captioned section, **GNSS documentation revie
 Where one of its findings and one of this skill's describe the same problem on the same line, keep it in the GNSS documentation review section only, with the higher severity.
 Its findings stay out of this skill's triage and per-file tables; add one line to the triage summary giving its bug count, so the opening count isn't read as the whole PR's.
 
+**Power modules also go to `px4-power-module-doc-review`.**
+When the PR adds or changes a power module or power distribution board page (a page nested under `power_module/index.md` in `docs/en/SUMMARY.md`, whether it lives in `docs/en/power_module/` or `docs/en/dronecan/`), changes `docs/en/power_module/index.md` or the power monitor list in `docs/en/dronecan/index.md`, or changes `src/drivers/power_monitor/` or `src/systemcmds/i2c_launcher/`, run the `px4-power-module-doc-review` skill on the same PR as well, passing it the PR number, head and base SHAs, and changed-file list.
+It checks the page against the power monitor drivers, the flight controllers' detection and defaults, its sibling pages, its listings, and a page template shared by every power module page; this skill's lenses still review the page's prose as normal.
+Include what it returns as its own captioned section, **Power module documentation review**, after the detailed per-file review and after any board, rangefinder or GNSS section, before any parameter or uORB section: its power module summary lines, its documentation checklist, then its findings as per-file tables in this skill's format.
+Where one of its findings and one of this skill's describe the same problem on the same line, keep it in the Power module documentation review section only, with the higher severity.
+Its findings stay out of this skill's triage and per-file tables; add one line to the triage summary giving its bug count, so the opening count isn't read as the whole PR's.
+
 If no file under `docs/en/` changed, say so and stop: this skill has nothing to review.
-The exception is a PR whose only in-scope changes are ones handed off above (parameter definitions, uORB messages, a board directory, a rangefinder driver directory, or the GPS driver): run those skills and give their reports as the whole review.
+The exception is a PR whose only in-scope changes are ones handed off above (parameter definitions, uORB messages, a board directory, a rangefinder driver directory, the GPS driver, or a power monitor driver): run those skills and give their reports as the whole review.
 
 **Reviewer preferences.**
 Load `~/.config/px4-doc-review/preferences.md` if it exists and apply it here, not in the lens agents.
