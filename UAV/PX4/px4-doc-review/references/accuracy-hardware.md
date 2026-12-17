@@ -23,11 +23,12 @@ A claim these contradict is `bug`: a reader who follows it ends up with a part t
 Flight-controller board pages are checked against their own board directory by the `px4-board-doc-review` skill (see Scope in `SKILL.md`); this section covers the parts that connect to them.
 Rangefinder pages are checked against their driver, claim by claim, by the `px4-rangefinder-doc-review` skill (see Scope in `SKILL.md`), so on those pages leave the driver and startup claims to it and apply the rest of this lens.
 GNSS receiver pages are checked against the GPS driver and protocol source, claim by claim, by the `px4-gnss-doc-review` skill (see Scope in `SKILL.md`), so on those pages leave the protocol, port, RTK, heading and DroneCAN configuration claims to it and apply the rest of this lens.
+Power module and PDB pages are checked against the power monitor drivers and the flight controllers' detection and defaults, claim by claim, by the `px4-power-module-doc-review` skill (see Scope in `SKILL.md`), so on those pages leave the chip, enable, shunt, analog scaling, DroneCAN and pinout claims to it and apply the rest of this lens.
 
 ## Firmware support
 
 A page for a part whose driver isn't built into most boards' firmware needs a `## Firmware Support {#firmware_support}` section, because a reader on any other board otherwise looks for an enabling parameter that isn't there.
-Rangefinder and GNSS pages are checked for this by their own skills (`px4-rangefinder-doc-review` rules R-F1 to R-F10 and R-O6, `px4-gnss-doc-review` rules G-F1 to G-F3), so on those pages leave it to them.
+Rangefinder, GNSS and power module pages are checked for this by their own skills (`px4-rangefinder-doc-review` rules R-F1 to R-F10 and R-O6, `px4-gnss-doc-review` rules G-F1 to G-F3, `px4-power-module-doc-review` rules PM-F1 to PM-F3 and PM-O9), so on those pages leave it to them.
 Apply this to every other hardware page that documents a part with a PX4 driver: airspeed sensors, optical flow, magnetometers, ESCs and their protocols, telemetry radios, cameras, payloads, and other peripherals.
 
 **Is the driver in most firmware?**

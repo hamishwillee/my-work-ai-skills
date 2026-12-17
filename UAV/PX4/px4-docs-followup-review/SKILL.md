@@ -8,7 +8,7 @@ description: Follow-up review of a PX4-Autopilot docs or board PR after an earli
 A follow-up round on a PR that has already had at least one review.
 The user has authorized these writes for this workflow: pushing one commit to the PR branch, resolving review threads, and posting one review.
 The review is posted only when the PR still needs the author (see step 5). Otherwise the user approves it themselves.
-This overrides the read-only rule in `px4-board-doc-review`, `px4-gnss-doc-review`, `px4-rangefinder-doc-review` and `px4-doc-review`. Use those skills' references as checklists, but do the writes described here.
+This overrides the read-only rule in `px4-board-doc-review`, `px4-gnss-doc-review`, `px4-rangefinder-doc-review`, `px4-power-module-doc-review` and `px4-doc-review`. Use those skills' references as checklists, but do the writes described here.
 
 Argument: a PR number or URL (bare number means `PX4/PX4-Autopilot`). With no argument, use the PR for the current branch (`gh pr view`).
 
@@ -60,7 +60,7 @@ Check the author's new changes for regressions and new issues too:
 - CI status (`gh api repos/PX4/PX4-Autopilot/commits/<sha>/check-runs`)
 - facts the author supplied, checked against their own sources (drawings, board files) where possible
 
-For board, GNSS or rangefinder pages, use the matching specialist skill's references (page template, board-sources worksheet) for the checks. A follow-up round is scoped to what changed and what's still open; it isn't a full new review.
+For board, GNSS, rangefinder or power module pages, use the matching specialist skill's references (page template, board-sources worksheet) for the checks. A follow-up round is scoped to what changed and what's still open; it isn't a full new review.
 One check runs every round regardless: on a board page whose badge is `main (PX4 vX.Y)`, the Building Firmware tip must carry the version (T-F1 in the board page template: "Most users will not need to build this firmware (from PX4 vX.Y)."). The version is the badge's, so fixing it is an unambiguous fix for the commit.
 
 ## 3. Commit the unambiguous fixes

@@ -171,6 +171,7 @@ In the [QGroundControl MAVLink Console](../debug/mavlink_shell.md#qgroundcontrol
 ### In common with other hardware pages
 
 Where a section means the same as one on a flight-controller or rangefinder page, it has the same heading and the same anchor as `px4-board-doc-review`'s and `px4-rangefinder-doc-review`'s templates, so links and readers carry over.
+`px4-power-module-doc-review`'s template shares the same headings and anchors.
 Keep them identical when any of the templates changes.
 
 | Heading | Shared with |

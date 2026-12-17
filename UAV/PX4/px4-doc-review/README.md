@@ -14,7 +14,7 @@ It performs the following checks on every changed doc file:
   - that each change, in the PR and in the review's own suggestions, has been applied consistently everywhere it applies
   - that each changed page still reads through as one document with the changes in place
 
-Some changes in a docs PR are handed to sibling skills, whose reports are included as their own sections: parameter definitions to [`px4-param-review`](../px4-param-review), uORB messages to [`px4-uorb-review`](../px4-uorb-review), flight-controller boards to [`px4-board-doc-review`](../px4-board-doc-review), rangefinders to [`px4-rangefinder-doc-review`](../px4-rangefinder-doc-review), and GNSS receivers to [`px4-gnss-doc-review`](../px4-gnss-doc-review).
+Some changes in a docs PR are handed to sibling skills, whose reports are included as their own sections: parameter definitions to [`px4-param-review`](../px4-param-review), uORB messages to [`px4-uorb-review`](../px4-uorb-review), flight-controller boards to [`px4-board-doc-review`](../px4-board-doc-review), rangefinders to [`px4-rangefinder-doc-review`](../px4-rangefinder-doc-review), GNSS receivers to [`px4-gnss-doc-review`](../px4-gnss-doc-review), and power modules to [`px4-power-module-doc-review`](../px4-power-module-doc-review).
 
 It can also run the link check on its own over your checkout: all of `docs/en/` on `main`, or the files changed on another branch.
 
