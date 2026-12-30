@@ -1,0 +1,178 @@
+# What docs_drift.py compares. See references/adding-checks.md.
+
+# Generated pages, and pages about past releases, prove nothing about coverage.
+exclude_pages:
+  - docs/en/releases/*
+  - docs/en/modules/*
+  - docs/en/msg_docs/*
+  - docs/en/advanced_config/parameter_reference.md
+  - docs/en/airframes/airframe_reference.md
+  - docs/en/middleware/dds_topics.md
+
+checks:
+  - id: gz-vehicles
+    kind: coverage
+    source: &gz_airframes
+      glob: ROMFS/px4fmu_common/init.d-posix/airframes/*_gz_*
+      regex: '/(?P<value>\d+)_gz_(?P<item>[^/]+)$'
+      name: 'gz_{item}'
+    pages: docs/en/sim_gazebo_gz/index.md
+    check_value: true
+
+  - id: gz-vehicle-sections
+    kind: coverage
+    source: *gz_airframes
+    pages: docs/en/sim_gazebo_gz/vehicles.md
+
+  - id: gz-worlds
+    kind: coverage
+    source: &gz_worlds
+      glob: Tools/simulation/gz/worlds/*.sdf
+      regex: '/(?P<item>[^/]+)\.sdf$'
+    find: '{item}.sdf'
+    pages: docs/en/sim_gazebo_gz/worlds.md
+
+  - id: gz-worlds-table
+    kind: coverage
+    source: *gz_worlds
+    find: '`{item}`'
+    pages: docs/en/sim_gazebo_gz/index.md
+
+  - id: gz-plugins
+    kind: coverage
+    source:
+      glob: src/modules/simulation/gz_plugins/*
+      dirs_only: true
+      regex: '/(?P<item>[^/]+)$'
+    find: 'gz_plugins/{item}'
+    pages: docs/en/sim_gazebo_gz/plugins.md
+
+  - id: sih-vehicles
+    kind: coverage
+    source:
+      glob: ROMFS/px4fmu_common/init.d-posix/airframes/*_sihsim_*
+      regex: '_sihsim_(?P<item>[^/]+)$'
+      name: 'sihsim_{item}'
+    pages: docs/en/sim_sih/index.md
+
+  - id: gazebo-classic-vehicles
+    kind: coverage
+    source:
+      glob: ROMFS/px4fmu_common/init.d-posix/airframes/*_gazebo-classic_*
+      exclude: '*.post'
+      regex: '_gazebo-classic_(?P<item>[^/]+)$'
+      name: 'gazebo-classic_{item}'
+    pages: docs/en/sim_gazebo_classic/*.md
+
+  - id: distance-sensors
+    kind: coverage
+    source:
+      glob: src/drivers/distance_sensor/*
+      dirs_only: true
+      exclude: broadcom
+      regex: '/(?P<item>[^/]+)$'
+    pages: docs/en/**/*.md
+    page_label: any page
+    aliases:
+      mb12xx: MaxBotix I2CXL-MaxSonar-EZ
+      sony: sony_asdt1.md
+      srf02: SRF02
+      vl53l0x: VL53L0x
+      vl53l1x: VL53L1X
+
+  - id: boards
+    kind: coverage
+    source:
+      glob: boards/*/*/default.px4board
+      regex: 'boards/(?P<vendor>[^/]+)/(?P<item>[^/]+)/'
+      name: '{vendor}_{item}'
+      # CAN nodes aren't flight controllers, so they need their own check
+      exclude_content: 'CONFIG_BOARD_ROMFSROOT="cannode"'
+    find: ['{item}', '{item}_default']
+    pages: docs/en/**/*.md
+    page_label: any page
+    # Boards whose page doesn't have a build command
+    aliases:
+      cuav_fmu-v6x: cuav_pixhawk_v6x.md
+      holybro_kakutef7: kakutef7.md
+      modalai_voxl2: modalai_voxl_2.md
+      omnibus_f4sd: omnibus_f4_sd.md
+      spracing_h7extreme: spracingh7extreme.md
+
+  - id: sitl-variants
+    kind: coverage
+    source:
+      glob: boards/px4/sitl/*.px4board
+      exclude: default.px4board
+      regex: '/(?P<item>[^/]+)\.px4board$'
+      name: 'px4_sitl_{item}'
+    pages: docs/en/**/*.md
+    page_label: any page
+
+  # Commands in the docs that no longer have a build target
+  - id: gz-commands
+    kind: stale
+    source: *gz_airframes
+    suffixes: *gz_worlds
+    regex: 'make px4_sitl\w* (?P<item>gz_\w+)'
+    pages: docs/en/**/*.md
+
+  - id: sih-commands
+    kind: stale
+    source:
+      glob: src/modules/simulation/simulator_sih/CMakeLists.txt
+      in_file: true
+      regex: 'set\(models\s(?P<item>[^)]*)\)'
+      name: 'sihsim_{item}'
+    regex: 'make px4_sitl\w* (?P<item>sihsim_\w+)'
+    pages: docs/en/**/*.md
+
+  - id: board-commands
+    kind: stale
+    source:
+      - glob: boards/*/*/*.px4board
+        regex: 'boards/(?P<vendor>[^/]+)/(?P<board>[^/]+)/(?P<item>[^/]+)\.px4board$'
+        name: '{vendor}_{board}_{item}'
+      - glob: boards/*/*/default.px4board
+        regex: 'boards/(?P<vendor>[^/]+)/(?P<item>[^/]+)/'
+        name: '{vendor}_{item}'
+      - glob: Makefile
+        in_file: true
+        regex: '^(?P<item>[a-z0-9][\w-]+):'
+    # only names that start with a real vendor folder
+    regex: 'make (?P<item>(?:3dr|aedrox|agam|aifoundry|airmind|amovlab|ark|av|beaglebone|cbunmanned|cuav|cubepilot|emlid|gearup|holybro|matek|micoair|modalai|mro|narinfc|nwblue|nxp|px4|radiolink|scumaker|siyi|svehicle|syro|thepeach|tustin|x-mav|zenfc|zephyr)_[A-Za-z0-9_.-]*[A-Za-z0-9])'
+    pages: docs/en/**/*.md
+
+  # Hand-written pages whose text depends on these files
+  - id: gz-plugins-page
+    kind: changed
+    page: docs/en/sim_gazebo_gz/plugins.md
+    sources: src/modules/simulation/gz_plugins
+
+  - id: gz-page
+    kind: changed
+    page: docs/en/sim_gazebo_gz/index.md
+    sources: [src/modules/simulation/gz_bridge, ROMFS/px4fmu_common/init.d-posix/px4-rc.gzsim]
+
+  - id: sih-page
+    kind: changed
+    page: docs/en/sim_sih/index.md
+    sources: src/modules/simulation/simulator_sih
+
+  # New items that the release notes for the next version don't mention (--since)
+  - id: release-notes
+    kind: release-notes
+    page: docs/en/releases/main.md
+    checks: [gz-vehicles, gz-worlds, gz-plugins, sih-vehicles, distance-sensors, boards]
+    linked_pages: docs/en/flight_controller/*.md
+    inventory: true
+
+# Folders whose new children are listed when no check covers them (--since)
+inventory:
+  - {root: src/modules, what: module, exclude: '*.*'}
+  - {root: src/modules/simulation, what: simulation module, exclude: '*.*'}
+  - {root: src/drivers, what: driver, exclude: '*.*'}
+  - {root: src/systemcmds, what: system command, exclude: '*.*'}
+  - {root: boards, what: board vendor}
+  - {root: Tools/simulation, what: simulator}
+  - {root: src/examples, what: example, exclude: '*.*'}
