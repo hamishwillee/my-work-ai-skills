@@ -144,7 +144,41 @@ Once the fixes are settled, offer to add ignore entries for the external errors 
 The skill's read-only rule covers PR review.
 In standalone mode the checkout is the reviewer's own, so you may apply the fixes they accept, and only those.
 Edit files under `docs/en/` only, fix generated pages in their source, and never touch a file under `docs/<lang>/`.
-The one file outside `docs/en/` you may edit is `docs/_link_checker_sc/ignore_errors.json`, as below.
+The only files outside `docs/en/` you may edit are `docs/_link_checker_sc/ignore_errors.json`, and the two lists that Recording fixes for old versions describes, as below.
+
+## Recording fixes for old versions
+
+Released versions of the docs are frozen, so a link fixed in `main` stays broken in them.
+They repair it when the page loads, using the replacements in `docs/.vitepress/external_redirects.json` on `main`.
+Every fix to an external link therefore needs an entry in that file.
+Skip this section if the clone has no `docs/scripts/update_old_versions.py`.
+
+**Standalone.**
+Do this without being asked whenever you have applied external link fixes, and include it in the same PR.
+
+1. Commit the link fixes first, because the script reads commits, not the working tree.
+2. Fetch the release branches (`git fetch <remote>`, where the remote is the PX4 repository), since the script only records links that a release uses.
+3. Run the script from `docs/` over the commits with the fixes:
+
+   ```sh
+   yarn docs:update_old_versions --links <remote>/main..HEAD
+   ```
+
+4. Read each entry it added, and remove any that don't suit a reader of an old version:
+   the replacement is a different or newer product, documents something that only applies to `main`, or wasn't confirmed to open.
+5. For each link the script lists as having no clear replacement, add the entry by hand if you know the replacement from researching the fix.
+   Otherwise leave it out: a link removed because the resource is gone has no replacement.
+6. Run `python3 scripts/update_old_versions.py --check` and fix any errors.
+7. Show the reviewer the diff, then commit it separately from the link fixes, with the scope `docs(links)`.
+
+The script never changes existing entries, except to follow a replacement that has itself moved.
+It also adds discontinued and deleted pages to `docs/.vitepress/discontinued_products.json`.
+If it adds any, tell the reviewer: they need a decision, as "Mark a Product as Discontinued" in `docs/en/contribute/docs.md` explains.
+
+**PR review.**
+When the PR replaces an external link and doesn't add it to `external_redirects.json`, say so in one line below the tables, with the command above.
+Leave out links that no release branch uses.
+Never run the script in a PR review, since it edits the clone.
 
 ## Adding ignore entries
 
