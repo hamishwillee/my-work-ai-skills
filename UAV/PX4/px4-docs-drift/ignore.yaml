@@ -1,0 +1,33 @@
+# Accepted exceptions. Every entry needs a reason, and a person to approve it.
+#
+#   check:   ID of a check in checks.yaml, or "inventory"
+#   items:   items to ignore (wildcards allowed). For a "changed" check, commit hashes.
+#   through: for a "changed" check: everything up to this commit has been reviewed
+#   type:    optional: ignore only this finding type
+#   page:    optional: ignore only on this page
+#   until:   optional date: report it again after this
+#
+# An entry that matches nothing any more is reported, so that it gets removed.
+
+ignore:
+  - check: gz-worlds
+    items: frictionless
+    reason: PX4 doesn't start in it, because the SDF names the world "default".
+    until: 2027-06-30
+
+  - check: gz-worlds-table
+    items: frictionless
+    reason: PX4 doesn't start in it, because the SDF names the world "default".
+    until: 2027-06-30
+
+  - check: boards
+    items: [px4_io-v2, cubepilot_io-v2, modalai_voxl2-io]
+    reason: IO coprocessor firmware, not a flight controller.
+
+  - check: boards
+    items: zephyr_generic
+    reason: Not a product. Covered by the Zephyr porting guide.
+
+  - check: sitl-variants
+    items: [px4_sitl_allyes, px4_sitl_test-*]
+    reason: Only used by CI.
