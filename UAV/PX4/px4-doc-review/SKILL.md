@@ -19,7 +19,7 @@ You will offer to open the report in an editor, such as VSCode if this is suppor
 
 **Standalone link check.**
 When the reviewer asks for a link check of their own checkout rather than a review of a PR, skip the workflow below and follow `references/link-check.md` alone.
-That is the one mode that may edit files, and only to apply the link fixes and link-checker ignore entries the reviewer accepts.
+That is the one mode that may edit files, and only to apply the link fixes and link-checker ignore entries the reviewer accepts, and to record those fixes for old versions of the docs.
 
 **Commits and pull requests.**
 When the reviewer asks you to commit those changes or open a pull request for them, every commit message and the PR title must use the PX4 conventional-commit format, which [Commits and Commit Messages](https://docs.px4.io/main/en/contribute/code#commits-and-commit-messages) and `CONTRIBUTING.md` require for all commits and PR titles:
@@ -314,7 +314,7 @@ These ten are permitted, in this order, each only when it applies:
 1. Suggestion blocks too long for the Suggestion column, each keyed to its file and line
 2. Pre-existing issues on lines this PR didn't change (the Verify section of `references/shared.md`), including pre-existing link-check findings
 3. Pages this PR doesn't change that its code change makes stale (Validating the docs against the code in `references/shared.md`), or that should cover or link to the change and don't (Coverage and inbound links in `references/structural.md`), each with its file and line
-4. Link-check notes: external errors with no fix to suggest, and permanent redirects to a 404 or generic page (the Triage section of `references/link-check.md`)
+4. Link-check notes: external errors with no fix to suggest, permanent redirects to a 404 or generic page (the Triage section of `references/link-check.md`), and external link fixes not recorded for old versions (Recording fixes for old versions in the same file)
 5. Where the sources disagree (the Sources of truth section of `references/shared.md`)
 6. A cross-vehicle-type or cross-simulator inconsistency noted by an accuracy lens as a question for the reviewer, rather than a finding on the changed lines themselves
 7. A single note if a changed folder wasn't in the routing table (the Category routing section of `references/shared.md`)
