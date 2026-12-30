@@ -50,6 +50,29 @@ Don't flag existing features that the PR doesn't add, and don't add badges to re
   A broken relative link is `bug`.
 - An external link added by the PR: spot-check it resolves (`WebFetch`) rather than assuming; a link that 404s is `bug`.
 
+## Coverage and inbound links
+
+A change can be correct on its own page and still be missed by the readers who need it.
+For each feature, option, or procedure the PR adds or substantially changes, work out where a reader would look for it, and check that each of those places covers it or links to it:
+
+- **The parent and overview pages**: the folder's `index.md`, and any table or list there that names its siblings (vehicles, build targets, plugins, sensors, modes).
+- **The subject's own page**, when the change documents it from another angle: a simulated sensor on the sensor's page under `docs/en/sensor/`, a parameter on the page for the feature it configures.
+- **The procedures it extends**: a page of steps, such as adding a model or a new airframe, that the reader follows just before needing it.
+- **Sibling pages** that cover the same subject for another simulator, vehicle type, or product: if they link to their equivalent, this one should be linked too.
+- **The release notes**: `docs/en/releases/main.md` mentions a user-visible change and links the page. One that makes users change their own files, parameters or commands is also in its Upgrade Guide.
+
+Find them by searching `docs/en/` (`grep -rniE`, skipping generated pages) for the subject's plain-language name, its code names, and links to the changed page, then read the section each hit is in.
+Check that a link lands on the section that answers the reader, not only on the page.
+
+Severity:
+
+- On a page the PR changes, a missing mention or link is `style`, or `bug` when a list that claims to be complete, or a statement on the page, is now wrong.
+- On a page it doesn't change, return it separately from the findings, with the file, the line to add it at, and the link or sentence to add. It goes below the report's tables, not in the per-file tables.
+  Say whether the PR caused the gap or it was there before.
+
+Suggest a link only where a reader of that page would follow it: one good link from each relevant page, not one from every mention.
+Return the places checked that already cover the change too, so that the reviewer can see the check was done.
+
 ## What this lens doesn't cover
 
 Leave prose quality, spelling, and style-guide emphasis/heading-capitalisation rules to the grammar-style lens.

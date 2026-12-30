@@ -313,7 +313,7 @@ These ten are permitted, in this order, each only when it applies:
 
 1. Suggestion blocks too long for the Suggestion column, each keyed to its file and line
 2. Pre-existing issues on lines this PR didn't change (the Verify section of `references/shared.md`), including pre-existing link-check findings
-3. Pages this PR doesn't change that its code change makes stale, each with its file and line (Validating the docs against the code in `references/shared.md`)
+3. Pages this PR doesn't change that its code change makes stale (Validating the docs against the code in `references/shared.md`), or that should cover or link to the change and don't (Coverage and inbound links in `references/structural.md`), each with its file and line
 4. Link-check notes: external errors with no fix to suggest, and permanent redirects to a 404 or generic page (the Triage section of `references/link-check.md`)
 5. Where the sources disagree (the Sources of truth section of `references/shared.md`)
 6. A cross-vehicle-type or cross-simulator inconsistency noted by an accuracy lens as a question for the reviewer, rather than a finding on the changed lines themselves
