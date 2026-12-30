@@ -31,3 +31,7 @@ ignore:
   - check: sitl-variants
     items: [px4_sitl_allyes, px4_sitl_test-*]
     reason: Only used by CI.
+
+  - check: gazebo-classic-vehicles
+    items: [gazebo-classic_quadtailsitter, gazebo-classic_standard_vtol_drop]
+    reason: They can't take off. See https://github.com/PX4/PX4-Autopilot/issues/30686
